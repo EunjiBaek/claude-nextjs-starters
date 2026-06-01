@@ -1,0 +1,49 @@
+{
+    "permissions": {
+        "allow": [
+            "mcp__sequential-thinking",
+            "mcp__context7",
+            "mcp__playwright",
+            "mcp__shadcn",
+            "mcp__tailwindcss",
+            "mcp__typescript",
+            "mcp__javascript",
+            "mcp__html",
+            "mcp__css",
+            "mcp__json"
+        ]
+    },
+    "hooks": {
+        "PreToolUse": [
+            {
+                "matcher": "Bash",
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "echo '[HOOK] before bash'"
+                    }
+                ]
+            }
+        ],
+        "Notification": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "source .env 2>/dev/null; cat | jq -c '{text: (\"[Claude Code 알림] \" + (.message // \"권한 요청이 있습니다\"))}' | curl -s -X POST -H 'Content-type: application/json' -d @- \"$SLACK_WEBHOOK_URL\" 2>/dev/null || true"
+                    }
+                ]
+            }
+        ],
+        "Stop": [
+            {
+                "hooks": [
+                    {
+                        "type": "command",
+                        "command": "source .env 2>/dev/null; cat | jq -c '{text: (\"[Claude Code 완료] \" + (.message // \"작업이 완료되었습니다\"))}' | curl -s -X POST -H 'Content-type: application/json' -d @- \"$SLACK_WEBHOOK_URL\" 2>/dev/null || true"
+                    }
+                ]
+            }
+        ]
+    }
+}
